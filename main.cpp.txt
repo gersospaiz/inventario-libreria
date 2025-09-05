@@ -1,0 +1,336 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+#include <algorithm>
+#include <vector>
+#include <cctype>
+#include <ctime>
+
+using namespace std;
+
+struct Libro {   // <-- ES UNA ESTRUCTURA PARA ALMACENAR VARIABLES
+    string titulo;
+    string autor;
+    string apellido;
+    int anioPublicacion;
+    double precio;
+    int stock;
+    int ejemplaresVendidos;
+};
+// EN ESTA PARTE DE ABAJO LO QUE SE HIZO FUE VALIDAR EL TITULO 
+int validacion(const Libro libro) {
+    if (libro.titulo.empty() || libro.titulo.length() < 3) {
+        cout << "INGRESE UN TITULO VALIDO" << endl;
+        return -1;
+    }
+    return 0;
+}
+
+int main() {
+    system("chcp 65001"); // <-- PARA QUE LEERA BIEN LOS SIMBOLOS ESPECIALES 
+    const int MAX_LIBROS = 100;
+    Libro inventario[MAX_LIBROS];
+    int totalLibros = 0;
+    int opciones;
+
+    do {
+        cout << "MENÚ: " << endl;
+        cout << "1) REGISTRAR UN NUEVO LIBRO:" << endl;
+        cout << "2) MOSTRAR INVENTARIO COMPLETO: " << endl;
+        cout << "3) BUSCAR UN LIBRO POR TITULO: " << endl;
+        cout << "4) GENERAR REPORTE DE VENTAS: " << endl;
+        cout << "5) MOSTRAR ESTADISTICAS: " << endl;
+        cout << "0) SALIR" << endl;
+
+        cin >> opciones;
+        cin.ignore(); // <-- importante
+
+        switch (opciones) {
+            case 1: {
+                int cantidad;
+                cout << "¿Cuál es la cantidad de libros que quiere ingresar?: ";
+                cin >> cantidad;
+                cin.ignore();    // <--- ESTO LIMPIA EL BUFFER 
+
+                if (cantidad <= MAX_LIBROS - totalLibros) {
+                    for (int i = 1; i <= cantidad; i++) {
+                        Libro libros;
+
+                        do {
+                            cout << "INGRESE EL TITULO DEL LIBRO " << (totalLibros + 1) << ": ";    
+                            getline(cin, libros.titulo);
+                        } while (validacion(libros) != 0);
+
+                        cout << "TITULO VALIDO: " << libros.titulo << endl;
+                        cout << "INGRESE EL NOMBRE Y APELLIDOS DEL AUTOR: ";
+                        getline(cin, libros.autor);    
+                        cout << "INGRESE  SOLO LOS APELLIDOS DEL AUTOR: ";
+                        getline(cin, libros.apellido);
+                        cout << "INGRESE EL AÑO QUE FUE PUBLICADO: ";
+                        cin >> libros.anioPublicacion;
+                        cout << "INGRESE EL PRECIO DEL LIBRO: ";
+                        cin >> libros.precio;
+                        cout << "CUAL ES EL STOCK DEL LIBRO: ";
+                        cin >> libros.stock;
+                        cout << "CUANTOS EJEMPLARES YA VENDIO: ";
+                        cin >> libros.ejemplaresVendidos;
+                        cout << endl;
+
+                        // Guardamos en el inventario
+                        inventario[totalLibros] = libros;
+                        totalLibros++;
+                        cout << endl;
+                    }
+                } else {
+                    cout << "NO HAY ESPACIO SUFICIENTE PARA ESA CANTIDAD DE LIBROS." << endl;
+                }
+                    cout << "----------------------------------------" << endl;
+                break;
+            }
+
+            case 2:
+
+                if (totalLibros == 0) {
+                    cout << "No hay libros registrados." << endl;
+                } else {
+                    cout << "******* EL INVENTARIO DE LA LIBRERIA ES ********" << endl;
+                    for (int i = 0; i < totalLibros; i++) {
+                        string autorup = inventario[i].autor;   // ESTA ES LA ESTRUCTURA QUE DEBO SEGUIR SI QUIERO TRNSFORMAR A MAYUSCULAS 
+                transform(
+
+                    autorup.begin(),
+                    autorup.end(),
+                    autorup.begin(),
+                    ::toupper
+                );
+                string apellidoup = inventario[i].apellido;
+                transform(
+
+                    apellidoup.begin(),
+                    apellidoup.end(),
+                    apellidoup.begin(),
+                    :: toupper
+
+                    );
+
+                        cout << "Libro " << (i + 1) << ":" << endl;
+                        cout << "Titulo: " << inventario[i].titulo << endl;
+                        cout << "Autor: " << autorup << "( APELLIDO: " << apellidoup << ")" << endl;
+                        cout << "Año de Publicacion: " << inventario[i].anioPublicacion << endl;
+                        cout << "Precio: $"<< inventario[i].precio << endl;
+                        cout << "Stock: " << inventario[i].stock << endl;
+                    if (inventario[i].stock < 10){
+                        cout << "  STOCK: CRITICO  " << endl;
+
+                    } else {
+
+                        cout << "STOCK: NORMAL" << endl;
+                    }
+
+                        cout << "Ejemplares Vendidos: " << inventario[i].ejemplaresVendidos << endl;
+                        cout << "----------------------------------------" << endl;
+                    }
+                }
+                break;
+
+            case 3:{  
+
+                        cout << " ********** BUSCAR LIBRO POR TITULO ***********¿" << endl;
+
+                                              
+                        if (totalLibros == 0) {
+                            cout << "No hay libros registrados para buscar." << endl;
+             } else {
+                                               
+                        string tituloBuscado;
+                        cout << "Ingrese el título del libro a buscar: ";
+                
+                                            // Limpiamos el buffer del teclado para poder leer correctamente una línea completa
+                        cin.ignore(); 
+                
+                                                     // Leemos la línea completa con espacios
+                        getline(cin, tituloBuscado);
+                
+                                                                     // Convertimos el título ingresado a minúsculas para hacer una búsqueda sin importar mayúsculas o minúsculas
+                        string tituloBuscadoLower = tituloBuscado;
+                        transform(
+                        tituloBuscadoLower.begin(),         // inicio de la cadena
+                        tituloBuscadoLower.end(),           // final de la cadena
+                        tituloBuscadoLower.begin(),         // donde se guardará el resultado
+                        ::tolower                           // función para convertir a minúsculas
+                        );
+                
+                                            // Variable bandera para saber si se encontró algún libro
+                bool encontrado = false;
+                
+                    
+                for (int i = 0; i < totalLibros; i++) {
+                   
+                            string tituloActual = inventario[i].titulo;
+
+                         // También lo convertimos a minúsculas
+                        string tituloActualLower = tituloActual;
+                        transform(
+                            tituloActualLower.begin(),
+                            tituloActualLower.end(),
+                            tituloActualLower.begin(),
+                            ::tolower
+                        );
+
+            // Comprobamos si el título del libro contiene el texto buscado (subcadena)
+            if (tituloActualLower.find(tituloBuscadoLower) != string::npos) {
+                // Si hay coincidencia, mostramos toda la información del libro
+                         cout << "Libro encontrado:" << endl;
+                         cout << "Título: " << inventario[i].titulo << endl;
+                         cout << "Autor: " << inventario[i].autor << " " << inventario[i].apellido << endl;
+                         cout << "Año de Publicación: " << inventario[i].anioPublicacion << endl;
+                         cout << "Precio: $" << inventario[i].precio << endl;
+                         cout << "Stock: " << inventario[i].stock << endl;
+                         cout << "Ejemplares Vendidos: " << inventario[i].ejemplaresVendidos << endl;
+                         cout << "----------------------------------------" << endl;
+            
+                         // Marcamos que encontramos al menos un libro
+                         encontrado = true;
+                        }
+                     }
+
+                        // Si no se encontró ningún libro que coincida, mostramos un mensaje
+                        if (!encontrado) {
+                            cout << "No se encontró ningún libro con ese título." << endl;
+                              }
+                         }
+            break;
+                     }
+
+
+            case 4: {
+                         time_t t = time(0);
+                         tm* ahora = localtime(&t);
+                         int anio_actual = ahora->tm_year + 1900;
+                        
+                         cout << "*********** REPORTE DE VENTAS ***********" << endl;
+                        
+                 for (int i = 0; i < totalLibros; i++) {
+                             int diferencia = anio_actual - inventario[i].anioPublicacion;
+
+                         cout << "Libro " << (i + 1) << ":" << endl;
+                         cout << "TITULO: " << inventario[i].titulo << endl;
+                         cout << "AUTOR: " << inventario[i].autor;
+                         cout << " (APELLIDOS: " << inventario[i].apellido << ")" << endl;
+                         cout << "AÑO: " << inventario[i].anioPublicacion
+                              << " | PRECIO ORIGINAL: $ " << inventario[i].precio << endl;
+
+                         float IVA = inventario[i].precio / 1.12 * 0.16;
+                    
+                             if (diferencia >= 2) {
+                             float calcular_descuento = inventario[i].precio * 0.15;
+                             float descuento = inventario[i].precio - calcular_descuento;
+                             cout << " PRECIO CON DESCUENTO: $ " << descuento << endl;
+                             cout << "PRECIO FINAL: $ " <<  inventario[i].precio + IVA - calcular_descuento << " | ";
+                       } else {
+                             cout << "POR EL MOMENTO NO TIENE DESCUENTO: $ " << inventario[i].precio << " | ";
+                             cout << "PRECIO FINAL: $ " << inventario[i].precio + IVA << endl;
+                         }
+                             if (inventario[i].ejemplaresVendidos >= 1000){
+
+                            cout << "ESTATUS: BESTSELLER" << " | ";
+
+                         } else {
+                            cout << "ESTATUS: NO BESTSELLER" << " | ";
+                         }
+                             if (diferencia >= 2){
+
+                            cout << "EN EFERTA: SI " << "|";
+
+                         } else {
+
+                            cout << "EN OFERTA: NO" << "|";
+                         }
+                            if (inventario[i].stock <= 10){
+
+                            cout << "STOCK: CRITICO" << endl;
+                         } else {
+
+                            cout << "STOCK: NORMAL" << endl;
+                         }
+
+
+                         cout << "----------------------------------------" << endl;
+                     }
+                 break;
+                        }
+
+            case 5:{
+
+
+                        cout << "************ ESTADDICA DE VENTAS *************" << endl;
+
+                        cout << "TOTAL DE LIBROS: " << totalLibros << endl;
+
+                 if (totalLibros == 0) {
+                        cout << "No hay libros registrados." << endl;
+                    } else {
+                        // 1. VALOR TOTAL DEL INVENTARIO
+                        double valorTotalInventario = 0;
+                        for (int i = 0; i < totalLibros; i++) {
+                            valorTotalInventario += inventario[i].precio * inventario[i].stock;
+                        }
+                        // 2. PRECIO PROMEDIO DE LOS LIBROS
+                        double sumaPrecios = 0;
+                        for (int i = 0; i < totalLibros; i++) {
+                            sumaPrecios += inventario[i].precio;
+                        }
+                        double precioPromedio = sumaPrecios / totalLibros;
+                
+                        // Mostrar resultados
+                        cout << fixed << setprecision(2);  
+                        cout << "VALOR TOTAL DE INVENTARIO: $" << valorTotalInventario << endl;
+                        cout << "PRECIO PROMEDIO DE LOS LIBROS: $" << precioPromedio << endl;
+                
+                        // 3. LIBROS BESTSELLER (más de 1000 vendidos)
+                        cout << "LIBROS BESTSELLER:" << endl;
+                        bool hayBestseller = false;
+                        for (int i = 0; i < totalLibros; i++) {
+                            if (inventario[i].ejemplaresVendidos > 1000) {
+                                cout << "- " << inventario[i].titulo << " (" << inventario[i].ejemplaresVendidos << " vendidos)" << endl;
+                                hayBestseller = true;
+                            }
+                        }
+                        if (!hayBestseller) {
+                            cout << "No hay libros bestseller registrados." << endl;
+                        }
+                
+                        // 4. LIBROS CON STOCK CRÍTICO (stock menor o igual a 10)
+                        cout << "LIBROS CON STOCK CRÍTICO:" << endl;
+                        bool hayCriticos = false;
+                        for (int i = 0; i < totalLibros; i++) {
+                            if (inventario[i].stock <= 10) {
+                                cout << "- " << inventario[i].titulo << " (Stock: " << inventario[i].stock << ")" << endl;
+                                hayCriticos = true;
+                            }
+                        }
+                        if (!hayCriticos) {
+                            cout << "No hay libros con stock crítico." << endl;
+                        }
+                    }
+                break;
+            }
+
+
+            case 0:{
+
+                        cout << "********* PROGRAMA FINALIZADO ************" << endl;
+                break;
+            }
+
+
+
+        }
+
+    } while (opciones != 0);
+
+    return 0;
+}
+
+
+
